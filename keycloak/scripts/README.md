@@ -118,6 +118,13 @@ The service account needs the `realm-management` roles for whatever the script w
 `manage-realm`, `manage-clients` and `manage-users` cover `bootstrap-realm.sh`;
 `add-identity-provider.sh` additionally needs `manage-identity-providers`.
 
+**The realm must already exist.** A realm-scoped service account cannot create a realm:
+that needs `create-realm` in the **master** realm, and with `--auth-client` the token is
+requested from the target realm, which does not yet exist. So create the realm once with a
+master realm account, and use `--auth-client` for every run after that. The realm step is
+idempotent and reports `Realm '<realm>' already exists, skipping creation.`, so a re-run with
+a service account configures everything else as normal.
+
 ---
 
 <a name="scripts"></a>

@@ -194,7 +194,16 @@ else
   echo "==> Authenticating as '${KC_USER}' in realm '${AUTH_REALM}'..."
 fi
 TOKEN=$(get_token)
-[ -z "${TOKEN}" ] && { echo "ERROR: Failed to obtain admin token." >&2; exit 1; }
+if [ -z "${TOKEN}" ]; then
+  echo "ERROR: Failed to obtain an access token from ${TOKEN_URL}" >&2
+  if [ -n "${AUTH_CLIENT}" ]; then
+    echo "       With --auth-client the realm '${AUTH_REALM}' must already exist, since the" >&2
+    echo "       token is requested from it. A realm-scoped service account also cannot" >&2
+    echo "       create a realm: that needs 'create-realm' in the master realm. Create the" >&2
+    echo "       realm once with a master account, then re-run with --auth-client." >&2
+  fi
+  exit 1
+fi
 echo "    Token obtained."
 
 # ---------------------------------------------------------------------------
